@@ -128,6 +128,21 @@ class FileParameterWrapperTest {
     }
 
     @Test
+    void allowNoFileWithUnsupportedParameterTypeFailsCleanly(JenkinsRule r) throws Exception {
+        WorkflowJob p = r.createProject(WorkflowJob.class, "unsupported-type");
+        p.setDefinition(new CpsFlowDefinition("""
+                node {
+                  withFileParameter(name: 'FILE', allowNoFile: true) {
+                    echo('unreachable')
+                  }
+                }""", true));
+        WorkflowRun run = p.scheduleBuild2(0, new hudson.model.ParametersAction(new hudson.model.StringParameterValue("FILE", "abc"))).get();
+        r.waitForCompletion(run);
+        r.assertBuildStatus(Result.FAILURE, run);
+        r.assertLogContains("Unsupported parameter type", run);
+    }
+
+    @Test
     void base64DeclarativeParameterCreated(JenkinsRule r) throws Exception {
         r.createSlave("remote", null, null);
         WorkflowJob p = r.createProject(WorkflowJob.class, "myjob");
