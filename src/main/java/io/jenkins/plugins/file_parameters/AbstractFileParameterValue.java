@@ -72,15 +72,29 @@ public abstract class AbstractFileParameterValue extends ParameterValue {
             throw new IOException("Cannot operate outside of a build context");
         }
         FilePath tempDir = new FilePath(Util.createTempDir());
-        FilePath f = createTempFile(build, tempDir, new EnvVars(EnvVars.masterEnvVars), new Launcher.LocalLauncher(TaskListener.NULL), TaskListener.NULL);
-        return new FilterInputStream(f.read()) {
+        InputStream raw;
+        try {
+            FilePath f = createTempFile(build, tempDir, new EnvVars(EnvVars.masterEnvVars), new Launcher.LocalLauncher(TaskListener.NULL), TaskListener.NULL);
+            raw = f.read();
+        } catch (IOException | InterruptedException | RuntimeException x) {
+            try {
+                tempDir.deleteRecursive();
+            } catch (IOException | InterruptedException sup) {
+                x.addSuppressed(sup);
+            }
+            throw x;
+        }
+        return new FilterInputStream(raw) {
             @Override
             public void close() throws IOException {
-                super.close();
                 try {
-                    tempDir.deleteRecursive();
-                } catch (InterruptedException x) {
-                    throw new IOException(x);
+                    super.close();
+                } finally {
+                    try {
+                        tempDir.deleteRecursive();
+                    } catch (InterruptedException x) {
+                        throw new IOException(x);
+                    }
                 }
             }
         };
