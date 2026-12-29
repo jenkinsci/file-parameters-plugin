@@ -74,7 +74,7 @@ public final class FileParameterWrapper extends SimpleBuildWrapper {
         if (pv == null && !allowNoFile) {
             throw new AbortException("No parameter named " + name);
         }
-        if (!(pv instanceof AbstractFileParameterValue) && !allowNoFile) {
+        if (pv != null && !(pv instanceof AbstractFileParameterValue)) {
             throw new AbortException("Unsupported parameter type");
         }
         if (pv == null && allowNoFile) {
