@@ -60,10 +60,10 @@ public abstract class AbstractFileParameterValue extends ParameterValue {
         return filename;
     }
 
-    final void setFilename(String filename) {
+    final void setFilename(@CheckForNull String filename) {
         // FileItem.getName Javadoc claims Opera might pass a full path, so strip to just the name.
         // This is a best effort anyway (scripts should be written to tolerate an undefined name).
-        this.filename = new File(filename).getName();
+        this.filename = filename == null ? null : new File(filename).getName();
     }
 
     protected InputStream open(@CheckForNull Run<?,?> build) throws IOException, InterruptedException {
